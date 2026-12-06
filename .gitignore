@@ -1,0 +1,7 @@
+movies/*.mp4
+movies/*.m4v
+movies/*.mov
+movies/*.mkv
+movies/*.avi
+movies/*.m3u8
+movies/*.ts

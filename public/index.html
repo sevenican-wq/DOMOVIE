@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tube12">
+  <meta name="theme-color" content="#0f0f0f">
+  <meta name="format-detection" content="telephone=no">
+  <title>Tube12 — YouTube สำหรับทุกอุปกรณ์ &amp; iOS 12</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="yt-topbar">
+    <div class="yt-topbar-inner">
+      <div class="yt-topbar-left">
+        <button type="button" class="yt-icon-btn yt-menu-toggle" id="ytSidebarToggleBtn" aria-label="เมนู">&#9776;</button>
+        <div class="yt-brand" id="ytBrandHome">
+          <span class="yt-logo-icon">&#9654;</span>
+          <span class="yt-logo-text">Tube12</span>
+          <span class="yt-ios-pill">iOS &le;12</span>
+        </div>
+      </div>
+
+      <div class="yt-search-container">
+        <form class="yt-search-form" id="ytSearchForm">
+          <input
+            type="search"
+            id="ytSearchInput"
+            class="yt-search-input"
+            placeholder="ค้นหา หรือ วางลิงก์ YouTube..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+          >
+          <button type="button" class="yt-search-clear" id="ytSearchClearBtn" style="display: none;" aria-label="ล้างคำค้นหา">&times;</button>
+          <button type="submit" class="yt-search-btn" id="ytSearchSubmitBtn" aria-label="ค้นหา">&#128269;</button>
+        </form>
+        <div class="yt-search-dropdown" id="ytSearchDropdown" style="display: none;"></div>
+      </div>
+
+      <div class="yt-top-actions">
+        <button type="button" class="yt-btn yt-btn-red" id="installAppBtn">ติดตั้งแอป</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="yt-shell" id="ytShell">
+    <aside class="yt-sidebar" id="ytSidebar">
+      <nav class="yt-sidebar-nav" id="ytSidebarNav">
+        <button type="button" class="yt-nav-item active" data-nav="ทั้งหมด">
+          <span class="yt-nav-ico">&#8962;</span>
+          <span class="yt-nav-lbl">หน้าแรก</span>
+        </button>
+        <button type="button" class="yt-nav-item" data-nav="กำลังมาแรง">
+          <span class="yt-nav-ico">&#128293;</span>
+          <span class="yt-nav-lbl">มาแรง</span>
+        </button>
+        <div class="yt-nav-divider"></div>
+        <button type="button" class="yt-nav-item" data-nav="ดูภายหลัง">
+          <span class="yt-nav-ico">&#128337;</span>
+          <span class="yt-nav-lbl">ดูภายหลัง</span>
+        </button>
+        <button type="button" class="yt-nav-item" data-nav="ดูย้อนหลัง">
+          <span class="yt-nav-ico">&#8634;</span>
+          <span class="yt-nav-lbl">ประวัติการดู</span>
+        </button>
+        <button type="button" class="yt-nav-item" data-nav="YouTube ของฉัน">
+          <span class="yt-nav-ico">&#9654;</span>
+          <span class="yt-nav-lbl">คลิปที่บันทึก</span>
+        </button>
+        <button type="button" class="yt-nav-item" data-nav="ไฟล์ในเครื่อง">
+          <span class="yt-nav-ico">&#128193;</span>
+          <span class="yt-nav-lbl">ไฟล์ในเครื่อง</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="yt-content" id="ytMainContent">
+      <section class="yt-server-warning" id="ytServerWarning" style="display: none;">
+        <strong>แจ้งเตือน:</strong> คุณกำลังเปิดผ่านพอร์ตที่ไม่มี Node.js (เช่นพอร์ต <code>5500</code>) — กรุณารัน <code>start-app.bat</code> แล้วเปิด <a href="http://localhost:3000" id="ytCorrectPortLink">http://localhost:3000</a>
+      </section>
+
+      <section class="yt-watch-layout" id="ytWatchSection" style="display: none;">
+        <div class="yt-watch-primary" id="ytWatchPrimary">
+          <div class="yt-player-stage" id="ytPlayerStage">
+            <div class="yt-player-box" id="ytPlayerBox"></div>
+            <div class="yt-center-tap-layer" id="ytCenterTapLayer" style="display: none;"></div>
+            <button type="button" class="yt-center-toggle" id="ytCenterToggleBtn" style="display: none;" aria-label="เล่นหรือหยุด">&#9654;</button>
+            <button type="button" class="yt-exit-expand-btn" id="ytExitExpandBtn" style="display: none;">&times; ย่อจอ</button>
+          </div>
+
+          <div class="yt-timeline-wrap" id="ytTimelineWrap">
+            <div class="yt-timeline-bar">
+              <div class="yt-timeline-track">
+                <div class="yt-timeline-buffer" id="ytTimelineBuffer"></div>
+                <div class="yt-timeline-fill" id="ytTimelineFill"></div>
+              </div>
+              <input
+                type="range"
+                id="ytTimelineRange"
+                class="yt-timeline-range"
+                min="0"
+                max="1000"
+                value="0"
+                step="1"
+                aria-label="ตำแหน่งเวลาวิดีโอ"
+              >
+            </div>
+            <div class="yt-time-row">
+              <span id="ytTimeCurrent">0:00</span>
+              <span id="ytTimeDuration">0:00</span>
+            </div>
+          </div>
+
+          <div class="yt-autoplay-banner" id="ytAutoplayBanner" style="display: none;">
+            <span id="ytAutoplayMsg">กำลังเล่นคลิปถัดไป...</span>
+            <div class="yt-autoplay-actions">
+              <button type="button" class="yt-btn yt-btn-red yt-btn-sm" id="ytAutoplayNowBtn">เล่นเลย</button>
+              <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" id="ytAutoplayCancelBtn">ยกเลิก</button>
+            </div>
+          </div>
+
+          <div class="yt-player-controls" id="ytPlayerControls">
+            <div class="yt-ctrl-group">
+              <button type="button" class="yt-btn yt-btn-red yt-btn-sm" id="ytPlayPauseBtn">&#9654; เล่น</button>
+              <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" id="ytSeekBackBtn">-10 วิ</button>
+              <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" id="ytSeekFwdBtn">+10 วิ</button>
+              <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" id="ytNextVideoBtn">&#9197; ถัดไป</button>
+            </div>
+            <div class="yt-ctrl-group">
+              <select class="yt-speed-select" id="ytSpeedSelect" aria-label="ความเร็ว">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+              <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" id="ytTheaterBtn">โหมดโรงหนัง</button>
+              <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" id="ytPipBtn">จอเล็ก (PiP)</button>
+              <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" id="ytFullscreenBtn">&#x26F6; เต็มจอ</button>
+            </div>
+          </div>
+
+          <div class="yt-watch-meta">
+            <h1 class="yt-watch-title" id="ytWatchTitle">กำลังโหลด...</h1>
+            <div class="yt-watch-subrow">
+              <div class="yt-channel-info">
+                <span class="yt-channel-avatar" id="ytChannelAvatar">Y</span>
+                <div>
+                  <div class="yt-channel-name" id="ytChannelName">YouTube</div>
+                  <div class="yt-video-type-label" id="ytVideoTypeLabel">YouTube</div>
+                </div>
+              </div>
+              <div class="yt-watch-buttons">
+                <button type="button" class="yt-btn yt-btn-dark" id="ytSaveLaterBtn">+ ดูภายหลัง</button>
+                <button type="button" class="yt-btn yt-btn-dark" id="ytShareBtn">แชร์</button>
+                <a href="#" target="_blank" rel="noopener" class="yt-btn yt-btn-dark" id="ytOpenOriginalLink" style="display: none;">เปิดใน YouTube</a>
+                <button type="button" class="yt-btn yt-btn-dark" id="ytCloseWatchBtn">ปิด</button>
+              </div>
+            </div>
+
+            <div class="yt-desc-card" id="ytDescCard">
+              <div class="yt-desc-stats" id="ytDescStats"></div>
+              <div class="yt-desc-text" id="ytDescText"></div>
+              <button type="button" class="yt-link-btn" id="ytDescToggleBtn" style="display: none;">เพิ่มเติม</button>
+            </div>
+
+            <div class="yt-ios-notice" id="ytIosNotice" style="display: none;">
+              <strong>ทิปส์ iOS 12 และต่ำกว่า:</strong>
+              ถ้าตัวเล่น YouTube ไม่เริ่มเล่นอัตโนมัติ ให้แตะปุ่มเล่นสีแดงบนจอ 1 ครั้ง หรือกด <em>เปิดใน YouTube</em> ด้านบนครับ
+            </div>
+          </div>
+        </div>
+
+        <aside class="yt-watch-secondary" id="ytWatchSecondary">
+          <div class="yt-upnext-header">
+            <h2 class="yt-upnext-heading">วิดีโอถัดไป</h2>
+            <label class="yt-autoplay-switch">
+              <input type="checkbox" id="ytAutoplayCheck" checked>
+              <span>เล่นอัตโนมัติ</span>
+            </label>
+          </div>
+          <div class="yt-upnext-list" id="ytUpNextList"></div>
+        </aside>
+      </section>
+
+      <section class="yt-chips-bar-wrap" id="ytFeedControls">
+        <div class="yt-chips-scroll" id="ytTopicChips"></div>
+        <div class="yt-feed-status">
+          <span id="ytFeedStatusText">กำลังโหลด...</span>
+          <button type="button" class="yt-link-btn" id="ytClearHistoryBtn" style="display: none;">ล้างประวัติทั้งหมด</button>
+        </div>
+      </section>
+
+      <section class="yt-grid" id="ytVideoGrid"></section>
+
+      <section class="yt-empty" id="ytEmptyState" style="display: none;">
+        <h2>ไม่พบวิดีโอในหมวดนี้</h2>
+        <p id="ytEmptySubtext">ลองเลือกหมวดหมู่อื่น พิมพ์ค้นหา หรือวางลิงก์ YouTube ในช่องด้านบนได้เลย</p>
+      </section>
+    </main>
+  </div>
+
+  <nav class="yt-bottom-nav" id="ytBottomNav">
+    <button type="button" class="yt-bnav-item active" data-nav="ทั้งหมด">
+      <span class="yt-bnav-ico">&#8962;</span>
+      <span class="yt-bnav-lbl">หน้าแรก</span>
+    </button>
+    <button type="button" class="yt-bnav-item" data-nav="กำลังมาแรง">
+      <span class="yt-bnav-ico">&#128293;</span>
+      <span class="yt-bnav-lbl">มาแรง</span>
+    </button>
+    <button type="button" class="yt-bnav-item" data-nav="ดูภายหลัง">
+      <span class="yt-bnav-ico">&#128337;</span>
+      <span class="yt-bnav-lbl">ดูภายหลัง</span>
+    </button>
+    <button type="button" class="yt-bnav-item" data-nav="ดูย้อนหลัง">
+      <span class="yt-bnav-ico">&#8634;</span>
+      <span class="yt-bnav-lbl">ประวัติ</span>
+    </button>
+    <button type="button" class="yt-bnav-item" data-nav="YouTube ของฉัน">
+      <span class="yt-bnav-ico">&#9654;</span>
+      <span class="yt-bnav-lbl">ของฉัน</span>
+    </button>
+  </nav>
+
+  <div class="yt-toast" id="ytToast" style="display: none;"></div>
+
+  <div class="yt-modal-backdrop" id="ytApiModal" style="display: none;">
+    <div class="yt-modal-dialog" role="dialog" aria-labelledby="ytApiModalTitle">
+      <div class="yt-modal-header">
+        <h2 id="ytApiModalTitle">ตั้งค่า YouTube Data API v3</h2>
+        <button type="button" class="yt-modal-close" id="closeApiModalBtn">&times;</button>
+      </div>
+      <form id="ytApiForm" class="yt-modal-body">
+        <p class="yt-modal-help" id="ytApiStatusDesc">
+          ใส่ <strong>YouTube Data API v3 Key</strong> ได้หลายคีย์ (ขึ้นบรรทัดใหม่ต่อ 1 คีย์) หากคีย์แรกเต็มหรือใช้งานไม่ได้ ระบบจะสลับไปใช้คีย์ถัดไปให้อัตโนมัติ:
+        </p>
+        <div class="yt-form-group">
+          <label for="ytApiKeyInput">รายการ API Key (<span id="ytApiCountBadge">ยังไม่ได้ตั้งค่า</span>)</label>
+          <textarea id="ytApiKeyInput" rows="4" placeholder="วางได้หลายคีย์ (1 บรรทัดต่อ 1 คีย์)&#10;AIzaSy...&#10;AIzaSy..."></textarea>
+        </div>
+        <div class="yt-form-error" id="ytApiFormError" style="display: none;"></div>
+        <div class="yt-modal-footer">
+          <button type="button" class="yt-btn yt-btn-dark" id="cancelApiModalBtn">ยกเลิก</button>
+          <button type="submit" class="yt-btn yt-btn-red" id="saveApiKeyBtn">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="yt-modal-backdrop" id="ytInstallModal" style="display: none;">
+    <div class="yt-modal-dialog" role="dialog" aria-labelledby="ytInstallModalTitle">
+      <div class="yt-modal-header">
+        <h2 id="ytInstallModalTitle">ติดตั้ง Tube12 ลงบนเครื่อง</h2>
+        <button type="button" class="yt-modal-close" id="closeInstallModalBtn">&times;</button>
+      </div>
+      <div class="yt-modal-body">
+        <div class="yt-install-box">
+          <strong>iPhone / iPad (iOS 12 และต่ำกว่า):</strong>
+          <ol class="yt-modal-steps">
+            <li>เปิดด้วย <strong>Safari</strong> &rarr; แตะปุ่ม <strong>แชร์ (Share)</strong></li>
+            <li>เลือก <strong>Add to Home Screen (เพิ่มไปยังหน้าจอโฮม)</strong> &rarr; กด Add</li>
+          </ol>
+        </div>
+        <div class="yt-install-box">
+          <strong>Android / Windows / Mac (Chrome, Edge):</strong>
+          <ol class="yt-modal-steps">
+            <li>กดเมนู &rarr; <strong>ติดตั้งแอป (Install app)</strong> หรือกดไอคอนติดตั้งบนแถบที่อยู่</li>
+          </ol>
+        </div>
+        <div class="yt-modal-footer">
+          <button type="button" class="yt-btn yt-btn-red" id="okInstallModalBtn">เข้าใจแล้ว</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

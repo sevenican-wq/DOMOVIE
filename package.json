@@ -1,0 +1,10 @@
+{
+  "name": "ios12-movie-web",
+  "version": "1.0.0",
+  "description": "Cinema web app and LAN streaming server compatible with iOS 12 and older Safari",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
